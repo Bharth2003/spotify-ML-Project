@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+.env
+venv/
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data files (too large for GitHub)
+*.xlsx
+*.csv
+df_clean.csv
+df_clustered.csv
+X_scaled.npy
+
+# OS
+.DS_Store
+Thumbs.db
