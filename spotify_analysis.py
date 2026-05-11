@@ -17,7 +17,7 @@ Author: Bharth
 import pandas as pd
 import numpy as np
 import matplotlib
-matplotlib.use('Agg')  # Use non-interactive backend
+matplotlib.use('Agg')  
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.preprocessing import StandardScaler
@@ -28,10 +28,8 @@ import os
 import warnings
 warnings.filterwarnings('ignore')
 
-# ─────────────────────────────────────────────
-# CONFIGURATION
-# ─────────────────────────────────────────────
-DATA_FILE = 'spotify_songs.xlsx'   # Put your dataset here
+
+DATA_FILE = 'spotify_songs.xlsx'  
 PLOT_DIR = 'plots'
 os.makedirs(PLOT_DIR, exist_ok=True)
 
@@ -45,9 +43,8 @@ plt.rcParams['figure.dpi'] = 120
 sns.set_theme(style='whitegrid')
 
 
-# ─────────────────────────────────────────────
 # STEP 1: LOAD DATA
-# ─────────────────────────────────────────────
+
 def load_data(filepath):
     """Load the Spotify dataset from an Excel file."""
     print(f"Loading dataset from: {filepath}")
@@ -57,9 +54,9 @@ def load_data(filepath):
     return df
 
 
-# ─────────────────────────────────────────────
+
 # STEP 2: PRE-PROCESSING
-# ─────────────────────────────────────────────
+
 def preprocess(df):
     """
     Clean the data and prepare features for ML.
@@ -78,9 +75,9 @@ def preprocess(df):
     return df, X_scaled, scaler
 
 
-# ─────────────────────────────────────────────
+
 # STEP 3: VISUALIZATIONS
-# ─────────────────────────────────────────────
+
 def plot_genre_distribution(df):
     fig, ax = plt.subplots(figsize=(9, 5))
     counts = df['playlist_genre'].value_counts()
@@ -156,9 +153,9 @@ def run_all_visualizations(df):
     print(f"  Saved plots to '{PLOT_DIR}/'")
 
 
-# ─────────────────────────────────────────────
+
 # STEP 4: CORRELATION MATRIX
-# ─────────────────────────────────────────────
+
 def plot_correlation_matrix(df):
     print("\n[Correlation Matrix]")
     corr = df[AUDIO_FEATURES].corr()
@@ -172,7 +169,7 @@ def plot_correlation_matrix(df):
     plt.tight_layout()
     plt.savefig(f'{PLOT_DIR}/11_correlation_matrix.png', bbox_inches='tight')
     plt.close()
-    # Print top correlations
+   
     pairs = corr.unstack().sort_values(ascending=False)
     pairs = pairs[pairs < 1.0].drop_duplicates()
     print("  Top positive: Energy-Loudness (+0.68), Valence-Danceability (+0.33)")
@@ -180,9 +177,9 @@ def plot_correlation_matrix(df):
     return corr
 
 
-# ─────────────────────────────────────────────
+
 # STEP 5: K-MEANS CLUSTERING
-# ─────────────────────────────────────────────
+
 def find_optimal_k(X_scaled, k_max=12):
     """Elbow method to find the best number of clusters."""
     print("\n[Elbow Method] Testing K = 2 to", k_max)
@@ -231,7 +228,7 @@ def plot_clusters_pca(df, X_scaled, sil):
     var = pca.explained_variance_ratio_.sum() * 100
     print(f"  Explained variance: {var:.1f}%")
 
-    # K-Means clusters
+  
     fig, ax = plt.subplots(figsize=(11, 8))
     for c in range(df['cluster'].nunique()):
         sub = df[df['cluster'] == c]
@@ -245,7 +242,7 @@ def plot_clusters_pca(df, X_scaled, sil):
     plt.savefig(f'{PLOT_DIR}/13_kmeans_clusters_pca.png')
     plt.close()
 
-    # Actual genres
+
     fig, ax = plt.subplots(figsize=(11, 8))
     genres = df['playlist_genre'].unique()
     palette = dict(zip(genres, sns.color_palette('Set2', len(genres))))
@@ -262,9 +259,9 @@ def plot_clusters_pca(df, X_scaled, sil):
     return df
 
 
-# ─────────────────────────────────────────────
+
 # STEP 6: RECOMMENDATION SYSTEM
-# ─────────────────────────────────────────────
+
 def recommend_songs(song_name, df, km_model, scaler, n=5):
     """
     Given a song name, find similar songs using cluster membership.
@@ -297,28 +294,20 @@ def recommend_songs(song_name, df, km_model, scaler, n=5):
     return sample
 
 
-# ─────────────────────────────────────────────
-# MAIN
-# ─────────────────────────────────────────────
 if __name__ == '__main__':
-    # 1. Load
     df = load_data(DATA_FILE)
 
-    # 2. Pre-process
     df, X_scaled, scaler = preprocess(df)
 
-    # 3. Visualizations
     run_all_visualizations(df)
 
-    # 4. Correlation matrix
     corr = plot_correlation_matrix(df)
 
-    # 5. Clustering
     find_optimal_k(X_scaled)
     df, km_model, sil = run_kmeans(df, X_scaled, n_clusters=6)
     df = plot_clusters_pca(df, X_scaled, sil)
 
-    # 6. Demo: Recommend songs
+ 
     print("\n" + "="*50)
     recommend_songs("Memories - Dillon Francis Remix", df, km_model, scaler)
 
